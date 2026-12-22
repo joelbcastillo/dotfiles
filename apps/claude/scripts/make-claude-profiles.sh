@@ -18,7 +18,6 @@ ICONS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/../icons" && pwd)"
 # name | profile dir (under ~/Library/Application Support) | bundle id | custom icns (optional)
 PROFILES=(
   "Claude JBCTech Main|Claude-JBCTech-Main|com.jbctech.claude.main|claude-jbctech-main.icns"
-  "Claude JBCTech Code|Claude-JBCTech-Code|com.jbctech.claude.code|claude-jbctech-code.icns"
   "Claude Joshua Project|Claude-JoshuaProject|com.jbctech.claude.jp|claude-joshuaproject.icns"
 )
 
