@@ -1,0 +1,5 @@
+- create:
+  - ~/.config/worktrunk
+
+- link:
+    ~/.config/worktrunk/config.toml: tools/worktrunk/config.toml

@@ -147,16 +147,13 @@ C-a s  # Opens session picker
 
 ## Workflows
 
-### Parallel agents (dmux) — desk and phone
+### Parallel agents
 
-The dmux parallel-agent workflow builds on this config: `allow-passthrough all`
-carries agent notifications out to cmux, and `aggressive-resize on` plus
-grouped sessions keep a phone client from resizing the desk panes.
-
-Helper scripts: `dmux-phone`, `dmux-focus`, `dmux-doctor` (in `scripts/`, on
-PATH). See the
+The agent workflow moved off tmux: Rex (persistent server, Mac/iPhone clients)
+replaced cmux + the dmux TUI, and Worktrunk (`wt`) manages the per-agent
+worktrees. tmux remains for plain SSH sessions to other machines. See
 [Parallel agents: desk and phone](../README.md#parallel-agents-desk-and-phone)
-section of the README for the full two-mode workflow and exact commands.
+in the README.
 
 ### Single Project Session
 ```bash

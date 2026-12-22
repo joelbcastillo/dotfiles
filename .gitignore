@@ -51,6 +51,7 @@ tools/1password/secret-paths.json
 
 # Claude AI configuration (personal settings)
 .claude/settings.local.json
+# dmux is retired; keep ignoring leftover runtime state until it's cleaned up
 .claude/dmux/
 .claude/hooks/
 
@@ -87,6 +88,7 @@ shells/zsh/zsh.before/*
 !shells/zsh/zsh.before/noglob.zsh
 !shells/zsh/zsh.before/path.zsh
 !shells/zsh/zsh.before/rm.zsh
+!shells/zsh/zsh.before/worktrunk.zsh
 !shells/zsh/zsh.before/zmv.zsh
 !shells/zsh/zsh.before/zoxide.zsh
 # Aliases/company-aliases are symlinks into ~/.dotfiles-private/aliases/.
@@ -111,9 +113,6 @@ tools/ssh/keys/**/*
 !tools/ssh/**/*.template
 !tools/ssh/**/*.md
 
-# Claude tools - Ignore actual configs (symlinked from private repo), allow templates
-tools/claude-tools/dmux.conf.yaml
-
 # Finicky - Ignore actual config (symlinked from private repo), allow template
 tools/finicky/finicky.js
 
@@ -121,6 +120,7 @@ tools/finicky/finicky.js
 tools/aws/*/credentials
 apps/vscode/*-settings.json.context/
 .dotfiles.code-workspace
+# dmux is retired; keep ignoring its leftover worktree dirs until they're cleaned up
 .dmux/
 
 # (Previously gitignored: symlinks materialized at install time by

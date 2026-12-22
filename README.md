@@ -230,99 +230,48 @@ The default profile includes essential development tools and configurations:
 The full profile includes workspace automation tools:
 
 - **Hammerspoon**: macOS automation for window management, keyboard shortcuts, and workspace switching
-- **dmux**: Workspace management with worktree isolation and auto-resume sessions
+- **Rex**: terminal and multiplexer with a persistent server — the desk and the
+  phone are clients of the same sessions
+- **Worktrunk (`wt`)**: one git worktree per agent, branched from a fresh
+  `origin/<default>` and cleaned up when the PR merges
 
 ### Parallel agents: desk and phone
 
-Each dmux task gets its own git worktree, branch, and tmux pane. There are two
-ways to look at that grid, and they are deliberately different.
+Each agent gets its own git worktree and branch via Worktrunk and runs in its
+own Rex session. Rex's server keeps the terminals, so any client — the Mac app,
+the iPhone app, or the `rex` CLI — attaches to the same live sessions.
 
-Check the setup first:
-
-```bash
-dmux-doctor          # tmux/node/git versions, dmux, agent CLIs, tailnet
-dmux-doctor -q       # failures and summary only; exits non-zero on failure
-```
-
-#### Desk mode — cmux → dmux TUI → panes
-
-Drive everything from the dashboard. This is the only place you should be
-creating, merging, or closing panes.
+#### Worktrees — Worktrunk
 
 ```bash
-cd ~/path/to/project
-dmux                 # opens the TUI; create/merge/close tasks from here
+wtn fix-login-flow   # new worktree from a FRESH origin/<default> (see below)
+wt switch            # interactive picker across existing worktrees
+wt list              # worktrees with CI / PR / merged status
+wt remove            # drop the current worktree; deletes squash-merged branches
 ```
 
-dmux names its session `dmux-<project>-<hash>`, so several projects can run in
-parallel without colliding.
+`wtn` (in [shells/zsh/zsh.before/worktrunk.zsh](shells/zsh/zsh.before/worktrunk.zsh))
+exists because plain `wt switch --create` branches from the **local** default
+branch, which on a many-agent machine is usually stale — the cause of recurring
+Alembic revision collisions and painful merges. `wtn` fetches first and branches
+from `origin/HEAD`'s branch, so repos whose default is `dev` (the staging-split
+repos) work too.
 
-#### Phone mode — grouped session, one zoomed pane
+The user-level Worktrunk config is symlinked from
+[tools/worktrunk/config.toml](tools/worktrunk/config.toml); it fetches origin
+before every switch so `wt list` / `wt remove` judge merged-ness against the
+real remote.
 
-Over Tailscale from a phone terminal client, attach to a **grouped** session
-rather than the desk's session:
+#### Phone — Rex over Tailscale
 
-```bash
-ssh <your-mac>.<tailnet>.ts.net
-dmux-phone <project>          # e.g. dmux-phone jbctechsolutions
-dmux-phone                    # or, from inside the project directory
-dmux-phone --list             # what's running right now
-```
+Rex has Tailscale built in on both ends, so this needs no Tailscale app on
+either device. On the Mac: Settings > Server > Pair from Another Device. On the
+iPhone: install Rex from the App Store and scan the QR code. The phone then
+sees the same sessions as the desk, with its own geometry — no grouped-session
+or zoom tricks required.
 
-`dmux-phone` creates `<project>-phone` grouped with the dmux session
-(`tmux new-session -t …`). Grouped sessions share the window list but keep their
-own current window and geometry, so the phone gets a real second client that
-doesn't resize your desk panes. It zooms the active pane so one agent stream
-fills the screen, and it's idempotent — re-run it as much as you like.
-
-To look at a different agent without navigating the TUI on a 6-inch screen:
-
-```bash
-dmux-focus --list             # pane ids, windows, commands, titles
-dmux-focus %42                # select that pane and zoom it
-```
-
-`dmux-focus` also works over `send-keys`, so you can retarget the phone from
-anywhere:
-
-```bash
-tmux send-keys -t <project>-phone 'dmux-focus %42' Enter
-```
-
-**Don't drive the dmux dashboard from mobile.** Creating, merging, and closing
-worktrees from a phone is where mistakes happen, and the dashboard assumes a
-desk-sized viewport. Read agent output and answer prompts on the phone; do
-lifecycle operations at the desk.
-
-#### Two things worth knowing
-
-- **Zoom is window state, not client state.** If the phone and the desk are
-  looking at the *same* window, zooming on one zooms the other. `dmux-phone`
-  avoids this by moving a newly created phone session to a window the desk
-  isn't on; if only one window exists it tells you so. Use `dmux-focus` to move
-  to a different window.
-- **The cmux iOS app is not this.** It mirrors the Mac's terminal grid with no
-  independent resize. Use it to *watch*; use `dmux-phone` over SSH when you want
-  a client with its own geometry.
-
-#### Notifications and keys
-
-Agent idle notifications depend on `allow-passthrough all` in
-[`tools/tmux/tmux.conf`](tools/tmux/tmux.conf) — it lets agent OSC escape
-sequences reach cmux's notification rings instead of being swallowed by tmux.
-It must stay `all` rather than `on`: `on` only forwards while a pane is visible,
-and agent panes are usually offscreen exactly when they finish.
-
-dmux's AI-assisted merge and slug naming read `OPENROUTER_API_KEY` from the
-environment. Never commit the key — source it like the other secrets in this
-repo (see [docs/secrets.md](docs/secrets.md) and
-[docs/mcp-api-keys.md](docs/mcp-api-keys.md)), e.g. via 1Password:
-
-```bash
-export OPENROUTER_API_KEY="$(op read 'op://Private/OpenRouter/credential' --account jbctechsolutions)"
-```
-
-Everything here is tailnet-only. Nothing is exposed to the public internet.
+tmux stays installed for plain SSH sessions to other machines; it is no longer
+part of the agent workflow.
 
 ## 🔧 Customization
 
@@ -352,7 +301,7 @@ The repository includes several pre-configured profiles:
 3. **ai-tools** - AI and Claude-focused setup:
    - Claude CLI and Claude Code
    - Cursor Agent
-   - Claude companion tools (dmux, happy, Paseo, ccs, ccr)
+   - Claude companion tools (happy, Paseo, ccs, ccr)
    - MCP server configuration
    - API key management (via 1Password)
 
@@ -367,7 +316,7 @@ The dotfiles include a `git-config` function for easy switching between differen
 # Switch to personal git configuration
 git-config user
 
-# Switch to company git configuration  
+# Switch to company git configuration
 git-config work
 
 # List available configurations
@@ -444,7 +393,6 @@ The system automatically detects available SSH configs and links them to your do
 │   ├── mcp/              # MCP server configurations
 │   ├── ssh/              # SSH config templates
 │   └── ...               # Python, Node.js, Go, Ruby, Rust, etc.
-├── .dmux/                # dmux workspace orchestration
 ├── scripts/              # Utility and setup scripts
 ├── docs/                 # Documentation and guides
 ├── templates/            # Configuration templates for new users

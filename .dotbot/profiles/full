@@ -50,6 +50,7 @@ ai-tools
 claude
 claude-code
 claude-tools
+worktrunk
 cursor-agent
 
 # Utilities (can be last)
