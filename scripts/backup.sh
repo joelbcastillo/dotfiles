@@ -29,33 +29,33 @@ create_backup() {
     
     # Backup shell configurations
     print_message "${GREEN}" "Backing up shell configurations..."
-    cp -r "${HOME}/.zshrc" "${BACKUP_PATH}/" 2>/dev/null || true
-    cp -r "${HOME}/.oh-my-zsh" "${BACKUP_PATH}/" 2>/dev/null || true
+    cp -R "${HOME}/.zshrc" "${BACKUP_PATH}/" 2>/dev/null || true
+    cp -R "${HOME}/.oh-my-zsh" "${BACKUP_PATH}/" 2>/dev/null || true
     
     # Backup Git configurations
     print_message "${GREEN}" "Backing up Git configurations..."
-    cp -r "${HOME}/.gitconfig" "${BACKUP_PATH}/" 2>/dev/null || true
-    cp -r "${HOME}/.gitignore_global" "${BACKUP_PATH}/" 2>/dev/null || true
+    cp -R "${HOME}/.gitconfig" "${BACKUP_PATH}/" 2>/dev/null || true
+    cp -R "${HOME}/.gitignore_global" "${BACKUP_PATH}/" 2>/dev/null || true
     
     # Backup VS Code configurations
     print_message "${GREEN}" "Backing up VS Code configurations..."
     mkdir -p "${BACKUP_PATH}/vscode"
-    cp -r "${HOME}/Library/Application Support/Code/User/settings.json" "${BACKUP_PATH}/vscode/" 2>/dev/null || true
-    cp -r "${HOME}/Library/Application Support/Code/User/extensions" "${BACKUP_PATH}/vscode/" 2>/dev/null || true
+    cp -R "${HOME}/Library/Application Support/Code/User/settings.json" "${BACKUP_PATH}/vscode/" 2>/dev/null || true
+    cp -R "${HOME}/Library/Application Support/Code/User/extensions" "${BACKUP_PATH}/vscode/" 2>/dev/null || true
     
     # Backup tool configurations
     print_message "${GREEN}" "Backing up tool configurations..."
-    cp -r "${HOME}/.ssh" "${BACKUP_PATH}/" 2>/dev/null || true
-    cp -r "${HOME}/.aws" "${BACKUP_PATH}/" 2>/dev/null || true
-    cp -r "${HOME}/.tmux.conf" "${BACKUP_PATH}/" 2>/dev/null || true
-    cp -r "${HOME}/.config/gh" "${BACKUP_PATH}/" 2>/dev/null || true
-    cp -r "${HOME}/.config/pipx" "${BACKUP_PATH}/" 2>/dev/null || true
-    cp -r "${HOME}/.pip" "${BACKUP_PATH}/" 2>/dev/null || true
-    cp -r "${HOME}/.pythonrc" "${BACKUP_PATH}/" 2>/dev/null || true
-    cp -r "${HOME}/.config/htop" "${BACKUP_PATH}/" 2>/dev/null || true
-    cp -r "${HOME}/.ripgreprc" "${BACKUP_PATH}/" 2>/dev/null || true
-    cp -r "${HOME}/.sleep" "${BACKUP_PATH}/" 2>/dev/null || true
-    cp -r "${HOME}/.wakeup" "${BACKUP_PATH}/" 2>/dev/null || true
+    cp -R "${HOME}/.ssh" "${BACKUP_PATH}/" 2>/dev/null || true
+    cp -R "${HOME}/.aws" "${BACKUP_PATH}/" 2>/dev/null || true
+    cp -R "${HOME}/.tmux.conf" "${BACKUP_PATH}/" 2>/dev/null || true
+    cp -R "${HOME}/.config/gh" "${BACKUP_PATH}/" 2>/dev/null || true
+    cp -R "${HOME}/.config/pipx" "${BACKUP_PATH}/" 2>/dev/null || true
+    cp -R "${HOME}/.pip" "${BACKUP_PATH}/" 2>/dev/null || true
+    cp -R "${HOME}/.pythonrc" "${BACKUP_PATH}/" 2>/dev/null || true
+    cp -R "${HOME}/.config/htop" "${BACKUP_PATH}/" 2>/dev/null || true
+    cp -R "${HOME}/.ripgreprc" "${BACKUP_PATH}/" 2>/dev/null || true
+    cp -R "${HOME}/.sleep" "${BACKUP_PATH}/" 2>/dev/null || true
+    cp -R "${HOME}/.wakeup" "${BACKUP_PATH}/" 2>/dev/null || true
     
     # Create backup manifest
     print_message "${GREEN}" "Creating backup manifest..."
@@ -101,27 +101,27 @@ restore_backup() {
     
     # Restore configurations
     print_message "${GREEN}" "Restoring configurations..."
-    cp -r "${backup_path}/.zshrc" "${HOME}/" 2>/dev/null || true
-    cp -r "${backup_path}/.oh-my-zsh" "${HOME}/" 2>/dev/null || true
-    cp -r "${backup_path}/.gitconfig" "${HOME}/" 2>/dev/null || true
-    cp -r "${backup_path}/.gitignore_global" "${HOME}/" 2>/dev/null || true
+    cp -R "${backup_path}/.zshrc" "${HOME}/" 2>/dev/null || true
+    cp -R "${backup_path}/.oh-my-zsh" "${HOME}/" 2>/dev/null || true
+    cp -R "${backup_path}/.gitconfig" "${HOME}/" 2>/dev/null || true
+    cp -R "${backup_path}/.gitignore_global" "${HOME}/" 2>/dev/null || true
     
     # Restore VS Code configurations
     mkdir -p "${HOME}/Library/Application Support/Code/User"
-    cp -r "${backup_path}/vscode/settings.json" "${HOME}/Library/Application Support/Code/User/" 2>/dev/null || true
-    cp -r "${backup_path}/vscode/extensions" "${HOME}/Library/Application Support/Code/User/" 2>/dev/null || true
+    cp -R "${backup_path}/vscode/settings.json" "${HOME}/Library/Application Support/Code/User/" 2>/dev/null || true
+    cp -R "${backup_path}/vscode/extensions" "${HOME}/Library/Application Support/Code/User/" 2>/dev/null || true
     
-    cp -r "${backup_path}/.ssh" "${HOME}/" 2>/dev/null || true
-    cp -r "${backup_path}/.aws" "${HOME}/" 2>/dev/null || true
-    cp -r "${backup_path}/.tmux.conf" "${HOME}/" 2>/dev/null || true
-    cp -r "${backup_path}/gh" "${HOME}/.config/" 2>/dev/null || true
-    cp -r "${backup_path}/pipx" "${HOME}/.config/" 2>/dev/null || true
-    cp -r "${backup_path}/.pip" "${HOME}/" 2>/dev/null || true
-    cp -r "${backup_path}/.pythonrc" "${HOME}/" 2>/dev/null || true
-    cp -r "${backup_path}/htop" "${HOME}/.config/" 2>/dev/null || true
-    cp -r "${backup_path}/.ripgreprc" "${HOME}/" 2>/dev/null || true
-    cp -r "${backup_path}/.sleep" "${HOME}/" 2>/dev/null || true
-    cp -r "${backup_path}/.wakeup" "${HOME}/" 2>/dev/null || true
+    cp -R "${backup_path}/.ssh" "${HOME}/" 2>/dev/null || true
+    cp -R "${backup_path}/.aws" "${HOME}/" 2>/dev/null || true
+    cp -R "${backup_path}/.tmux.conf" "${HOME}/" 2>/dev/null || true
+    cp -R "${backup_path}/gh" "${HOME}/.config/" 2>/dev/null || true
+    cp -R "${backup_path}/pipx" "${HOME}/.config/" 2>/dev/null || true
+    cp -R "${backup_path}/.pip" "${HOME}/" 2>/dev/null || true
+    cp -R "${backup_path}/.pythonrc" "${HOME}/" 2>/dev/null || true
+    cp -R "${backup_path}/htop" "${HOME}/.config/" 2>/dev/null || true
+    cp -R "${backup_path}/.ripgreprc" "${HOME}/" 2>/dev/null || true
+    cp -R "${backup_path}/.sleep" "${HOME}/" 2>/dev/null || true
+    cp -R "${backup_path}/.wakeup" "${HOME}/" 2>/dev/null || true
     
     print_message "${GREEN}" "Restore completed successfully!"
 }

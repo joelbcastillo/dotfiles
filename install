@@ -152,7 +152,7 @@ function rollback() {
     local backup_dir="$1"
     if [ -d "$backup_dir" ]; then
         blue_echo "Rollback" "Restoring from backup..."
-        cp -r "$backup_dir"/* "$HOME/"
+        cp -R "$backup_dir"/* "$HOME/"
         green_echo "Rollback" "Restored configuration from backup"
     else
         red_echo "Rollback" "No backup found to restore from"

@@ -225,7 +225,7 @@ check_claude_cli_mcp() {
   fi
 
   # Check if any MCP servers are configured
-  if claude mcp list 2>/dev/null | grep -q -E '^\s*\S+'; then
+  if grep -q -E '^\s*\S+' <<<"$(claude mcp list 2>/dev/null)"; then
     return 0
   fi
   return 1
@@ -364,7 +364,7 @@ install_claude_cli_mcp() {
   log_info "Setting up MCP servers for Claude CLI..."
 
   # Check if OutlookMCP already exists
-  if ! claude mcp list 2>&1 | grep -q "OutlookMCP"; then
+  if ! grep -q "OutlookMCP" <<<"$(claude mcp list 2>&1)"; then
     local bun_path="$HOME/.bun/bin/bun"
     local outlook_mcp_path="$HOME/.repos/github.com/syedazharmbnr1/claude-outlook-mcp/index.ts"
 
