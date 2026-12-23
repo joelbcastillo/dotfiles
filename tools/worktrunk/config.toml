@@ -8,4 +8,6 @@
 
 # Fetch before every switch so origin/* refs are current and `wt list` /
 # `wt remove` judge merged-ness against the real remote, not a stale one.
-pre-switch = "git fetch origin --quiet"
+# Best-effort (|| true): a failing pre-switch hook aborts the switch, which
+# would block plain local navigation when offline or in a repo with no origin.
+pre-switch = "git fetch origin --quiet 2>/dev/null || true"

@@ -16,8 +16,8 @@ sudo launchctl enable system/com.apple.screensharing 2>/dev/null || true
 sudo launchctl kickstart -k system/com.apple.screensharing >/dev/null 2>&1 || true
 
 # Confirm it's listening.
-if sudo launchctl print system/com.apple.screensharing 2>/dev/null \
-    | grep -q 'state = running'; then
+if grep -q 'state = running' \
+    <<<"$(sudo launchctl print system/com.apple.screensharing 2>/dev/null)"; then
   log "screensharing LaunchDaemon running."
 else
   log "screensharing LaunchDaemon did NOT start; check Privacy & Security > Sharing."

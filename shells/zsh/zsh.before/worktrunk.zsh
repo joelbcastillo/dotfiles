@@ -12,6 +12,9 @@ fi
 wtn() {
   [[ -n "$1" ]] || { echo "usage: wtn <branch>" >&2; return 1; }
   git fetch origin || return 1
+  # Refresh origin/HEAD: fetch alone won't move it if the remote's default
+  # branch changed after clone. Best-effort; the fallback below still covers it.
+  git remote set-head origin --auto >/dev/null 2>&1
   local base
   base="$(git symbolic-ref --short refs/remotes/origin/HEAD 2>/dev/null)" ||
     base="origin/$(git remote show origin | sed -n 's/.*HEAD branch: //p')"

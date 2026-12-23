@@ -259,8 +259,9 @@ repos) work too.
 
 The user-level Worktrunk config is symlinked from
 [tools/worktrunk/config.toml](tools/worktrunk/config.toml); it fetches origin
-before every switch so `wt list` / `wt remove` judge merged-ness against the
-real remote.
+(best-effort) before every switch so `wt list` / `wt remove` judge merged-ness
+against the real remote. If a PR merged since your last switch, run
+`git fetch origin` first so `wt remove` can prove the branch merged.
 
 #### Phone — Rex over Tailscale
 
