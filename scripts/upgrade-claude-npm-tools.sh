@@ -1,6 +1,6 @@
 #!/usr/bin/env bash
 # Install or upgrade npm-published Claude companion CLIs to @latest.
-# Idempotent. Safe to run repeatedly (e.g. weekly or before a dmux-heavy day).
+# Idempotent. Safe to run repeatedly (e.g. weekly or before an agent-heavy day).
 #
 # Used by: .dotbot/configs/claude-tools.yaml
 # Manual:  ~/.dotfiles/scripts/upgrade-claude-npm-tools.sh
@@ -19,7 +19,6 @@ echo "npm install -g (Claude Code CLI + companion tools @latest)..."
 # Install one package per invocation so one failure (e.g. happy-coder + npm 11
 # "workspace:" protocol) does not skip the rest.
 npm install -g "@anthropic-ai/claude-code@latest"
-npm install -g "dmux@latest"
 if ! npm install -g "happy-coder@latest"; then
   echo "upgrade-claude-npm-tools: happy-coder install failed (known issue on some npm versions with workspace: deps). Skipping." >&2
 fi
@@ -30,7 +29,7 @@ npm install -g "@kaitranntt/ccs@latest"
 npm install -g "@musistudio/claude-code-router@latest"
 
 echo "Installed versions:"
-for cmd in claude happy dmux paseo ccs ccr; do
+for cmd in claude happy paseo ccs ccr; do
   if command -v "$cmd" >/dev/null 2>&1; then
     printf '  %s: %s\n' "$cmd" "$($cmd --version 2>/dev/null || echo ok)"
   else

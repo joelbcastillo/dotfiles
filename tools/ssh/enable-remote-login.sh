@@ -18,7 +18,7 @@ log() { printf '[ssh] %s\n' "$*" >&2; }
 [[ -f "$SRC" ]] || { log "missing: $SRC"; exit 1; }
 
 # 1. Enable Remote Login if not already on.
-if sudo systemsetup -getremotelogin 2>/dev/null | grep -qi 'on'; then
+if grep -qi 'on' <<<"$(sudo systemsetup -getremotelogin 2>/dev/null)"; then
   log "Remote Login already enabled."
 else
   log "Enabling Remote Login (sshd)…"

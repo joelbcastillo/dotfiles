@@ -17,8 +17,8 @@ bad()  { echo "❌ FAIL: $1"; echo "   $2"; fail=$((fail+1)); }
 
 assert_success() { if eval "$1" >/dev/null 2>&1; then ok "$2"; else bad "$2" "command failed: $1"; fi; }
 assert_failure() { if eval "$1" >/dev/null 2>&1; then bad "$2" "command unexpectedly succeeded: $1"; else ok "$2"; fi; }
-assert_contains() { if printf '%s' "$2" | grep -q -- "$1"; then ok "$3"; else bad "$3" "expected to contain '$1', got: $2"; fi; }
-assert_missing()  { if printf '%s' "$2" | grep -q -- "$1"; then bad "$3" "expected NOT to contain '$1'"; else ok "$3"; fi; }
+assert_contains() { if grep -q -- "$1" <<<"$2"; then ok "$3"; else bad "$3" "expected to contain '$1', got: $2"; fi; }
+assert_missing()  { if grep -q -- "$1" <<<"$2"; then bad "$3" "expected NOT to contain '$1'"; else ok "$3"; fi; }
 
 # --- fixture -----------------------------------------------------------------
 # Canonicalize: macOS mktemp lives under /var -> /private/var (a symlink), and

@@ -1,0 +1,13 @@
+# Worktrunk user config — symlinked to ~/.config/worktrunk/config.toml
+# (.dotbot/configs/worktrunk.yaml). Project-level hooks belong in each
+# repo's .config/wt.toml, not here.
+#
+# New worktrees should branch from a FRESH origin/<default>; use the `wtn`
+# function in shells/zsh/zsh.before/worktrunk.zsh, not bare `wt switch -c`
+# (which branches from the possibly-stale local default branch).
+
+# Fetch before every switch so origin/* refs are current and `wt list` /
+# `wt remove` judge merged-ness against the real remote, not a stale one.
+# Best-effort (|| true): a failing pre-switch hook aborts the switch, which
+# would block plain local navigation when offline or in a repo with no origin.
+pre-switch = "git fetch origin --quiet 2>/dev/null || true"

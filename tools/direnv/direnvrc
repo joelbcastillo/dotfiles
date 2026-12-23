@@ -1,8 +1,8 @@
 # direnv stdlib extensions (sourced by every .envrc)
 
 # use_ccs <account> — pin this repo to a specific ccs account by pointing the
-# Claude CLI at that account's isolated CLAUDE_CONFIG_DIR. Applies to `claude`,
-# dmux-launched claude, and anything else that respects CLAUDE_CONFIG_DIR.
+# Claude CLI at that account's isolated CLAUDE_CONFIG_DIR. Applies to `claude`
+# and anything else that respects CLAUDE_CONFIG_DIR.
 #
 # Native ccs accounts ARE isolated CLAUDE_CONFIG_DIRs, so this needs no ccs
 # process at launch and no proxy — and it pins the account absolutely (unlike

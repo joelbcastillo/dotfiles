@@ -48,7 +48,7 @@ mkdir -p "$HOME/.ssh"
 chmod 700 "$HOME/.ssh"
 
 key_is_openssh() {
-  [[ -s "$KEY_FILE" ]] && head -1 "$KEY_FILE" | grep -q "BEGIN OPENSSH PRIVATE KEY"
+  [[ -s "$KEY_FILE" ]] && grep -q "BEGIN OPENSSH PRIVATE KEY" <<<"$(head -1 "$KEY_FILE")"
 }
 
 if key_is_openssh; then

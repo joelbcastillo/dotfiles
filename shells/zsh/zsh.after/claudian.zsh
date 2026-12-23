@@ -9,11 +9,10 @@ claudian-switch() {
   local settings="$vault/.claudian/claudian-settings.json"
   case "$target" in
     main) target="jbctech-main" ;;
-    code) target="jbctech-code" ;;
     jp)   target="jp" ;;
     ""|status)
       grep -o 'CLAUDE_CONFIG_DIR=[^"]*' "$settings" 2>/dev/null || echo "(no CLAUDE_CONFIG_DIR set in $settings)"
-      echo "usage: claudian-switch main|code|jp [vault-path]"
+      echo "usage: claudian-switch main|jp [vault-path]"
       return 0 ;;
   esac
   [[ -d "$base/$target" ]] || { echo "no ccs instance '$target'" >&2; return 1; }
