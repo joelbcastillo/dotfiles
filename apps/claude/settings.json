@@ -4,9 +4,9 @@
     "CLAUDE_CODE_EXPERIMENTAL_AGENT_TEAMS": "1"
   },
   "permissions": {
-    "defaultMode": "bypassPermissions"
+    "defaultMode": "auto"
   },
-  "model": "opus",
+  "model": "fable",
   "hooks": {
     "SessionStart": [
       {
@@ -24,6 +24,15 @@
           {
             "type": "command",
             "command": "[ -x \"$HOME/.claude/hooks/compound-first.sh\" ] && \"$HOME/.claude/hooks/compound-first.sh\" || true"
+          }
+        ]
+      },
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "command": "/bin/sh -c 'rex __internal session-start --agent claude 2>/dev/null || true'",
+            "timeout": 5
           }
         ]
       }
@@ -59,7 +68,9 @@
     "stripe@claude-plugins-official": false,
     "superpowers@claude-plugins-official": true,
     "frontend-design@claude-plugins-official": true,
-    "vercel@claude-plugins-official": true
+    "vercel@claude-plugins-official": true,
+    "ponytail@ponytail": true,
+    "mattpocock-skills@mattpocock": true
   },
   "extraKnownMarketplaces": {
     "compound-engineering-plugin": {
@@ -78,6 +89,24 @@
       "source": {
         "source": "directory",
         "path": "~/.claude/plugins/local"
+      }
+    },
+    "ponytail": {
+      "source": {
+        "source": "git",
+        "url": "https://github.com/dietrichgebert/ponytail.git"
+      }
+    },
+    "solo-venturing": {
+      "source": {
+        "source": "git",
+        "url": "https://github.com/michael-ilic/solo-venturing.git"
+      }
+    },
+    "mattpocock": {
+      "source": {
+        "source": "git",
+        "url": "https://github.com/mattpocock/skills.git"
       }
     }
   },

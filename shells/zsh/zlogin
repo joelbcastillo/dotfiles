@@ -2,7 +2,11 @@
 # It runs after zshrc
 
 # Print system information
-# Only show neofetch for interactive local shells, not SSH
-if command -v neofetch >/dev/null 2>&1 && [[ -z "$SSH_CLIENT" ]] && [[ -z "$SSH_TTY" ]] && [[ $- == *i* ]]; then
+# Only show neofetch for interactive local shells attached to a real terminal,
+# not SSH and not programmatic `zsh -ilc` spawns. Raycast menu-bar commands
+# (several on 10s-1m timers) shell out that way to resolve PATH: those shells
+# ARE interactive, so without `-t 1` each refresh rendered the full ASCII logo
+# and escape codes into a pipe, many times a minute, for nobody to read.
+if command -v neofetch >/dev/null 2>&1 && [ -t 1 ] && [[ -z "$SSH_CLIENT" ]] && [[ -z "$SSH_TTY" ]] && [[ $- == *i* ]]; then
     neofetch
 fi

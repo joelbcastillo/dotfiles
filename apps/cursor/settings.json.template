@@ -103,5 +103,6 @@
       ".continue/**/*.yaml"
     ]
   },
-  "claudeCode.preferredLocation": "panel"
+  "claudeCode.preferredLocation": "panel",
+  "editor.accessibilitySupport": "off"
 }
