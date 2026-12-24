@@ -94,7 +94,8 @@ def config_roots():
     """Every Claude config home with transcripts: ~/.claude plus the per-account
     ccs instances (direnv's use_ccs points CLAUDE_CONFIG_DIR at these)."""
     roots = [os.path.join(HOME, ".claude")]
-    roots += sorted(glob.glob(os.path.join(HOME, ".ccs", "instances", "*")))
+    ccs_home = os.environ.get("CCS_HOME") or os.path.join(HOME, ".ccs")
+    roots += sorted(glob.glob(os.path.join(ccs_home, "instances", "*")))
     if os.environ.get("CLAUDE_CONFIG_DIR"):
         roots.append(os.environ["CLAUDE_CONFIG_DIR"])
     seen, out = set(), []
@@ -267,14 +268,20 @@ def clean(text, width):
 def build_rows(sessions, intents):
     live = running_cwds()
     now = time.time()
+    # The cwd match vouches only for the NEWEST session in that cwd — an older
+    # ended session in the same worktree must not read as running, or its stale
+    # last question would resurface in WAITING ON YOU.
+    newest = {}
+    for s in sessions:
+        cwd = (intents.get(s["session_id"]) or {}).get("cwd", "")
+        if cwd in live and (cwd not in newest or s["mtime"] > newest[cwd]["mtime"]):
+            newest[cwd] = s
     rows = []
     for s in sessions:
         sid = s["session_id"]
         meta = intents.get(sid) or {}
         cwd = meta.get("cwd", "")
-        pid = live.get(cwd)
-        # shortcut: two sessions in one cwd both read as running; fine under the
-        # one-worktree-per-agent model, revisit if that stops holding.
+        pid = live.get(cwd) if newest.get(cwd) is s else None
         life = "running" if (pid or now - s["mtime"] < 120) else "ended"
         rows.append({
             "repo": short_repo(cwd),
