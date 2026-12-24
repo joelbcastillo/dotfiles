@@ -5,7 +5,7 @@ description: One screen for Joel's 50+ concurrent Claude sessions and the PRs th
 
 # Fleet
 
-Joel runs 50+ Claude sessions at once across ~19 repos, inside cmux. Two questions matter:
+Joel runs 50+ Claude sessions at once across ~19 repos (rex + worktrunk). Two questions matter:
 **hunt** ("where was I?") and **scan** ("what finished so I can ship it?"). This answers both.
 
 Run the script — do not reimplement it, and do not read the raw data files yourself:
@@ -33,13 +33,13 @@ without a tunnel.
 
 ## Reading the output
 
-- **WAITING ON YOU** — the session's newest feed record is a `question` or `permissionRequest`.
-  This is the trustworthy "needs Joel" signal. Do **not** use cmux's `agent_lifecycle: needsInput`
-  for this; it also fires when a session is waiting on a *teammate message from another session*,
-  which is agent-to-agent traffic Joel does not need to see.
-- **WHERE YOU WERE** — sorted by when Joel last typed. The label is the session's **opening ask**
-  pulled from its transcript, not its most recent message (which is usually "Yes" or "go for it").
-  `●` green = running, `●` yellow = needsInput, `○` = idle.
+- **WAITING ON YOU** — a running session whose transcript ends on an open `AskUserQuestion`.
+  Permission prompts never reach the transcript, so they can't appear here — a session stuck
+  on a permission dialog shows as a quiet `●` instead.
+- **WHERE YOU WERE** — sorted by last transcript activity. The label is the session's **opening
+  ask** pulled from its transcript, not its most recent message (which is usually "Yes" or
+  "go for it"). `●` green = running (a live `claude` process in that cwd, or activity in the
+  last 2 minutes), `○` = ended/idle.
 - **SHIPPABLE** — open PRs that are green (or have no CI), not draft, not awaiting requested
   changes, and in a confirmed-ready merge state (`CLEAN`, `HAS_HOOKS`, or `BEHIND`). Grouped by
   repo, busiest repo first, then newest-updated within each group — so a brand-new PR in a quiet
@@ -48,12 +48,13 @@ without a tunnel.
 
 ## Where the data comes from
 
-- Sessions: `cmux sessions list --agent claude --json --all` (local file, no socket needed)
-- Session labels + branch: the live transcripts under `~/.ccs/instances/<instance>/projects/`,
-  located via each record's `session_dir`. **Not** `~/.claude/projects`, which is stale —
-  CCS redirects the config dir per instance, so anything reading `~/.claude/projects` (FleetView,
-  herdr's session mods, `cmux vault sessions`) sees a months-old picture and misses the live fleet.
-- Last-typed time: `~/.cmuxterm/workstream.jsonl`, cmux's unified hook feed across every session.
+- Sessions: Claude Code transcripts under **every** config home's `projects/` dir — `~/.claude`
+  plus each `~/.ccs/instances/<account>` (direnv's `use_ccs` pins repos to those). No multiplexer
+  involved: fleet works the same under rex, tmux, or a bare terminal. Bounded to the last 30 days
+  (`FLEET_DAYS` to change).
+- Labels, branch, cwd: parsed from each transcript (head for the opening ask, tail for the branch).
+- Running state: cwds of live `claude` processes (`pgrep`+`lsof`), with a 2-minute activity
+  fallback for sessions driven without a CLI process (e.g. the desktop app).
 - PRs: `gh search prs --author @me` to find the repo set, then parallel `gh pr list` per repo.
 
 Caches live in `~/.cache/fleet/` — `prs.json` (10 min TTL) and `intents.json` (keyed by

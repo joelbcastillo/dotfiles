@@ -2,12 +2,14 @@
 """fleet - one screen for 50+ Claude sessions and the PRs they produced.
 
 Two halves, two sources:
-  WHERE YOU WERE  sessions from `cmux sessions list` + ~/.cmuxterm/workstream.jsonl  (instant, local)
-  SHIPPABLE       open PRs from `gh`, CI + mergeable state                           (cached, ~4s cold)
+  WHERE YOU WERE  Claude Code transcripts under every config home's projects/  (instant, local)
+  SHIPPABLE       open PRs from `gh`, CI + mergeable state                     (cached, ~4s cold)
+
+No multiplexer dependency: sessions are read straight from the transcripts, so
+fleet works the same under rex, tmux, or a bare terminal.
 """
 
 import argparse
-import base64
 import concurrent.futures
 import glob
 import json
@@ -18,12 +20,12 @@ import time
 from datetime import datetime, timezone
 
 HOME = os.path.expanduser("~")
-FEED = os.path.join(HOME, ".cmuxterm", "workstream.jsonl")
 CACHE_DIR = os.path.join(HOME, ".cache", "fleet")
 CACHE = os.path.join(CACHE_DIR, "prs.json")
 INTENT_CACHE = os.path.join(CACHE_DIR, "intents.json")
 CACHE_TTL = 600
-FEED_TAIL = int(os.environ.get("FLEET_FEED_TAIL", 25_000_000))
+# Transcripts older than this aren't "where you were", they're history.
+FLEET_DAYS = float(os.environ.get("FLEET_DAYS", 30))
 
 C = {
     "dim": "\033[2m", "red": "\033[31m", "grn": "\033[32m", "yel": "\033[33m",
@@ -88,67 +90,83 @@ def short_repo(path):
 
 # ---------------------------------------------------------------- sessions
 
-def load_sessions():
-    out = run(["cmux", "sessions", "list", "--agent", "claude", "--json", "--all"], timeout=30)
-    if out is None:
-        # Don't render this as "0 sessions" — that reads as an empty fleet.
-        print(c("yel", "  ! `cmux sessions list` failed — is cmux installed and on PATH?"),
-              file=sys.stderr)
-        return []
+def config_roots():
+    """Every Claude config home with transcripts: ~/.claude plus the per-account
+    ccs instances (direnv's use_ccs points CLAUDE_CONFIG_DIR at these)."""
+    roots = [os.path.join(HOME, ".claude")]
+    ccs_home = os.environ.get("CCS_HOME") or os.path.join(HOME, ".ccs")
+    roots += sorted(glob.glob(os.path.join(ccs_home, "instances", "*")))
+    if os.environ.get("CLAUDE_CONFIG_DIR"):
+        roots.append(os.environ["CLAUDE_CONFIG_DIR"])
+    seen, out = set(), []
+    for r in roots:
+        r = os.path.realpath(r)
+        if r not in seen and os.path.isdir(os.path.join(r, "projects")):
+            seen.add(r)
+            out.append(r)
+    return out
+
+
+def running_cwds():
+    """cwd -> pid for live `claude` CLI processes. Transcripts are append-and-
+    close, so lsof on the file can't see a running session — but the process's
+    cwd can. Desktop-app sessions have no CLI process; the mtime fallback in
+    build_rows covers them."""
+    out = run(["pgrep", "-x", "claude"], timeout=10)
+    if not out or not out.split():
+        return {}
     try:
-        return json.loads(out or "{}").get("sessions", [])
-    except json.JSONDecodeError:
-        print(c("yel", "  ! could not parse `cmux sessions list` output"), file=sys.stderr)
-        return []
+        # Not run(): lsof exits 1 if any pid vanished mid-query.
+        p = subprocess.run(["lsof", "-a", "-p", ",".join(out.split()), "-d", "cwd", "-F", "pn"],
+                           capture_output=True, text=True, timeout=15)
+    except (subprocess.TimeoutExpired, FileNotFoundError, OSError):
+        return {}
+    cwds, cur = {}, ""
+    for line in p.stdout.splitlines():
+        if line.startswith("p"):
+            cur = line[1:]
+        elif line.startswith("n") and cur:
+            cwds[line[1:]] = cur
+    return cwds
 
 
-def load_feed():
-    """session_id -> {prompt, typed_at, last_at, last_kind}"""
-    info = {}
-    if not os.path.exists(FEED):
-        return info
-    size = os.path.getsize(FEED)
-    with open(FEED, "rb") as f:
-        if size > FEED_TAIL:
-            f.seek(size - FEED_TAIL)
-            f.readline()
-        for line in f:
+def load_sessions():
+    """Each transcript under <config>/projects/<slug>/<sid>.jsonl is a session.
+    Bounded to FLEET_DAYS; a session resumed in another config home keeps only
+    its freshest transcript."""
+    cutoff = time.time() - FLEET_DAYS * 86400
+    best = {}
+    for root in config_roots():
+        for slug in glob.glob(os.path.join(root, "projects", "*")):
             try:
-                r = json.loads(line)
-            except Exception:
+                entries = list(os.scandir(slug))
+            except OSError:
                 continue
-            parts = (r.get("workstreamId") or "").split(":")
-            if len(parts) < 3:
-                continue
-            try:
-                sid = base64.b64decode(parts[2] + "=" * (-len(parts[2]) % 4)).decode("utf8", "replace")
-            except Exception:
-                continue
-            ts = r.get("updatedAt") or r.get("createdAt") or ""
-            kind = r.get("kind", "")
-            e = info.setdefault(sid, {"prompt": "", "typed_at": "", "last_at": "", "last_kind": ""})
-            if ts >= e["last_at"]:
-                e["last_at"], e["last_kind"] = ts, kind
-            msg = (r.get("context") or {}).get("lastUserMessage")
-            if msg and ts >= e.get("_msg_at", ""):
-                e["prompt"], e["_msg_at"] = msg, ts
-            if kind == "userPrompt" and ts >= e["typed_at"]:
-                e["typed_at"] = ts
-    return info
+            for f in entries:
+                # agent-*.jsonl are subagent transcripts, not resumable sessions
+                if not f.name.endswith(".jsonl") or f.name.startswith("agent-"):
+                    continue
+                try:
+                    st = f.stat()
+                except OSError:
+                    continue
+                if st.st_mtime < cutoff or st.st_size == 0:
+                    continue
+                sid = f.name[:-6]
+                cur = best.get(sid)
+                if not cur or st.st_mtime > cur["mtime"]:
+                    best[sid] = {"session_id": sid, "path": f.path,
+                                 "mtime": st.st_mtime, "size": st.st_size}
+    return list(best.values())
 
 
-def transcript_path(session):
-    """Live transcripts live under <session_dir>/projects/<slug>/<session_id>.jsonl."""
-    sid = session.get("session_id") or ""
-    root = session.get("session_dir") or session.get("session_home") or os.path.join(HOME, ".claude")
-    hit = glob.glob(os.path.join(root, "projects", "*", f"{sid}.jsonl"))
-    return hit[0] if hit else None
-
-
-def last_branch(path, tail=400_000):
+def scan_tail(path, tail=400_000):
     """Newest gitBranch in the transcript — a session can switch branches late,
-    long past the prefix we scan for the opening ask."""
-    branch = ""
+    long past the prefix we scan for the opening ask. Also reports whether the
+    last record is an open AskUserQuestion (the session is waiting on Joel).
+    shortcut: permission prompts never reach the transcript, so WAITING ON YOU
+    only catches questions; revisit if Claude Code ever logs permission waits."""
+    branch, last = "", None
     try:
         size = os.path.getsize(path)
         with open(path, "rb") as f:
@@ -161,14 +179,23 @@ def last_branch(path, tail=400_000):
                 except Exception:
                     continue
                 branch = r.get("gitBranch") or branch
+                last = r
     except OSError:
         pass
-    return branch
+    kind = ""
+    if last and last.get("type") == "assistant":
+        body = (last.get("message") or {}).get("content")
+        if isinstance(body, list) and any(
+                isinstance(b, dict) and b.get("type") == "tool_use"
+                and b.get("name") == "AskUserQuestion" for b in body):
+            kind = "question"
+    return branch, kind
 
 
 def read_intent(path):
-    """First substantive user message (what the session is for) + last known branch."""
-    intent, branch = "", ""
+    """First substantive user message (what the session is for), last known
+    branch, the session's cwd, and when it started."""
+    intent, branch, cwd, started = "", "", "", ""
     try:
         with open(path, "r", errors="replace") as f:
             for i, line in enumerate(f):
@@ -179,6 +206,8 @@ def read_intent(path):
                 except Exception:
                     continue
                 branch = r.get("gitBranch") or branch
+                cwd = cwd or r.get("cwd") or ""
+                started = started or r.get("timestamp") or ""
                 if intent or r.get("type") != "user":
                     continue
                 m = r.get("message") or {}
@@ -191,7 +220,7 @@ def read_intent(path):
                     intent = " ".join(body.split())
     except OSError:
         pass
-    return intent, branch
+    return intent, branch, cwd, started
 
 
 def load_intents(sessions):
@@ -202,20 +231,18 @@ def load_intents(sessions):
 
     out, dirty = {}, False
     for s in sessions:
-        sid = s.get("session_id") or ""
-        path = transcript_path(s)
-        if not path:
-            continue
-        try:
-            stamp = f"{os.path.getmtime(path):.0f}:{os.path.getsize(path)}"
-        except OSError:
-            continue
+        sid = s["session_id"]
+        path = s["path"]
+        stamp = f"{s['mtime']:.0f}:{s['size']}"
         hit = cache.get(sid)
-        if hit and hit.get("stamp") == stamp:
+        # "cwd" in hit: entries written by the cmux-era fleet lack it — refresh
+        if hit and hit.get("stamp") == stamp and "cwd" in hit:
             out[sid] = hit
             continue
-        intent, branch = read_intent(path)
-        out[sid] = {"intent": intent, "branch": last_branch(path) or branch, "stamp": stamp}
+        intent, branch, cwd, started = read_intent(path)
+        tail_branch, kind = scan_tail(path)
+        out[sid] = {"intent": intent, "branch": tail_branch or branch, "cwd": cwd,
+                    "started": started, "last_kind": kind, "stamp": stamp}
         dirty = True
 
     if dirty:
@@ -238,29 +265,36 @@ def clean(text, width):
     return t[: width - 1] + "…" if len(t) > width else t
 
 
-def build_rows(sessions, feed, intents):
+def build_rows(sessions, intents):
+    live = running_cwds()
+    now = time.time()
+    # The cwd match vouches only for the NEWEST session in that cwd — an older
+    # ended session in the same worktree must not read as running, or its stale
+    # last question would resurface in WAITING ON YOU.
+    newest = {}
+    for s in sessions:
+        cwd = (intents.get(s["session_id"]) or {}).get("cwd", "")
+        if cwd in live and (cwd not in newest or s["mtime"] > newest[cwd]["mtime"]):
+            newest[cwd] = s
     rows = []
     for s in sessions:
-        sid = s.get("session_id", "")
-        e = feed.get(sid) or {}
-        if not e:  # tolerate truncated / prefix-matched ids
-            for k, v in feed.items():
-                if k[:8] == sid[:8]:
-                    e = v
-                    break
+        sid = s["session_id"]
         meta = intents.get(sid) or {}
+        cwd = meta.get("cwd", "")
+        pid = live.get(cwd) if newest.get(cwd) is s else None
+        life = "running" if (pid or now - s["mtime"] < 120) else "ended"
         rows.append({
-            "repo": short_repo(s.get("cwd", "")),
-            "cwd": s.get("cwd", ""),            # `claude --resume` needs the real path
+            "repo": short_repo(cwd),
+            "cwd": cwd,                         # `claude --resume` needs the real path
             "branch": meta.get("branch", ""),
-            "pid": s.get("pid"),
-            "life": s.get("agent_lifecycle", "?"),
+            "pid": pid,
+            "life": life,
             "sid": sid,
-            # the session's opening ask beats its latest "Yes" / "go for it"
-            "label": meta.get("intent") or e.get("prompt", ""),
-            "when": e.get("typed_at") or e.get("last_at") or s.get("started_at", ""),
-            "last_kind": e.get("last_kind", ""),
-            "started": s.get("started_at", ""),
+            "label": meta.get("intent", ""),
+            "when": datetime.fromtimestamp(s["mtime"], timezone.utc).isoformat(),
+            # an ended session's dangling question isn't actionable
+            "last_kind": meta.get("last_kind", "") if life == "running" else "",
+            "started": meta.get("started", ""),
         })
     rows.sort(key=lambda r: r["when"], reverse=True)
     return rows
@@ -602,7 +636,7 @@ def serve(port, repo_filter=None):
         def do_GET(self):
             if self.path.startswith("/api"):
                 sessions = load_sessions()
-                rows = build_rows(sessions, load_feed(), load_intents(sessions))
+                rows = build_rows(sessions, load_intents(sessions))
                 if repo_filter:
                     rows = [r for r in rows if repo_filter in r["repo"].lower()]
                 with lock:
@@ -670,7 +704,7 @@ def main():
     rows = []
     if want_s:
         sessions = load_sessions()
-        rows = build_rows(sessions, load_feed(), load_intents(sessions))
+        rows = build_rows(sessions, load_intents(sessions))
     prs, stamp, warns = [], time.time(), []
     if want_p:
         try:
