@@ -32,3 +32,8 @@ build/
 *.pyc
 __pycache__/
 **/.claude/settings.local.json
+
+# Agent/session worktree tooling (dmux, Claude Code) - never belongs in a repo
+.dmux/
+.dmux-hooks/
+.claude/worktrees/

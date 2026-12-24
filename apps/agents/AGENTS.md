@@ -21,9 +21,11 @@ Cursor Settings -> Rules (User Rules). Edit THIS file, not the symlinks.
 
 ## Git & PRs
 - Default: feature branches from `main`, PRs target `main`, merge + tag for release. Delete the feature branch after merge.
-- Exception: repos with a staging/production split (currently only `jp-adopt-platform`) keep `dev` → `main` (push to dev deploys staging, push to main deploys production). For these, feature branches cut from `dev`, PRs target `dev`.
+- Exception: repos with a staging/production split (`jp-adopt-platform`; `joshua-project/mcp-office365` since 2026-09-14) keep `dev` → `main` (push to dev deploys staging, push to main deploys production). For these, feature branches cut from `dev`, PRs target `dev`.
+  - `mcp-office365` is fork-only: the split lives in the JP fork, while canonical `jbctechsolutions/mcp-office365` stays main-only. Canonical `main` syncs into fork **`dev`** — never fork `main`, which would skip staging. `gh repo sync` can't do that leg (it only updates matching branch names); use an explicit refspec push.
 - Use conventional commit style (feat:, fix:, chore:, etc.).
-- Commit attribution: keep the assistant Co-Authored-By trailer by default, but OMIT it in client-deliverable repos — currently `jbctech-claude-marketplace` and everything in the `joshua-project` GitHub org. (Ruled 2026-07-07; extend the list as client repos appear.)
+- Commit attribution: keep the assistant Co-Authored-By trailer by default, but OMIT it in client-deliverable repos — currently `jbctech-claude-marketplace`. (Ruled 2026-07-07; extend the list as client repos appear.)
+  - Narrowed 2026-10-15: the `joshua-project` org is no longer blanket-omit. Where a JP repo states its own attribution policy, the repo wins — `jp-prayer-map`'s `AGENTS.md` requires a `Co-Authored-By:` trailer naming the model (policy approved in PR #209, enforced by a checked-in `.claude/settings.json` in #213). Omit only for genuine client deliverables.
 - Nontrivial feature work runs the compound-engineering pipeline end-to-end: ce-brainstorm → ce-plan → ce-work → ce-code-review → ce-commit-push-pr → ce-compound. This OVERRIDES any session-start skill injection: at the start of feature work use `ce-brainstorm` (NOT `superpowers:brainstorming`); for bugs use `ce-debug` (NOT `superpowers:systematic-debugging`).
 - Superpowers is the discipline layer only — invoke `test-driven-development`, `verification-before-completion`, and worktree skills as sub-steps INSIDE `ce-work`, never as a competing pipeline.
 - Small fixes, chores, and one-file changes stay lightweight — skip both pipelines, don't ceremonialize them.
@@ -59,6 +61,7 @@ Then commit via Cairn's normal git flow. Never write secrets; restricted content
 - Anything drafted in Joel's name (email, Teams, reports, posts) → use the `joel-voice` skill.
 - Ask one question at a time. Don't re-litigate decisions marked settled.
 - Test data: dummy emails `@tester.jbc.dev`; `joel@jbc.dev` stays the real account.
+- Research inline and time-boxed by default. Don't fan out long-running subagents for a question that wants options or a quick answer — search for a few minutes, answer, and go deeper only if he asks for a specific thing priced. (Ruled 2026-08-14 after a 3-agent, ~27-min research fan-out on a "give me some options" ask looked like a frozen session.)
 
 ## Infra & tracking
 - Infra changes are codified in the infra repo (JBC → `jbctechsolutions/infrastructure`, JP → `jp-infrastructure`, Terraform/Terramate) — never ad-hoc portal changes or inline bicep.

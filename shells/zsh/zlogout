@@ -1,5 +1,7 @@
 # This file is sourced when logging out
 # Clean up any temporary files or processes here
 
-# Clear the screen
-clear 
+# Clear the screen, but only on a real terminal: `zsh -ilc ...` spawns (Raycast
+# menu-bar refreshes) are login shells that exit immediately, so an unguarded
+# `clear` wrote ESC[3J ESC[H ESC[2J into their captured stdout.
+[ -t 1 ] && clear
