@@ -175,5 +175,7 @@ rm -rf "$TEST_DIR"
 cd "$REPO_ROOT" || exit 1
 echo "Running claude-plugins tests..."
 bash "$SCRIPT_DIR/claude-plugins.test.sh"
+echo "Running op wrapper tests..."
+zsh "$SCRIPT_DIR/op_wrapper.test.zsh"
 
 echo "All tests completed successfully!"

@@ -11,6 +11,12 @@ export DOTFILES="$HOME/.dotfiles"
 # hangs on its 5s timeout (no GUI app to answer biometric auth, every shell).
 [ -f "$HOME/.config/op/token.sh" ] && . "$HOME/.config/op/token.sh"
 
+# Laptops with the 1Password app: use the service account only in SSH sessions,
+# where nobody can answer Touch ID. Local shells keep desktop-app auth, which
+# also reaches the personal account and Employee/Private vaults.
+[ -n "$SSH_CONNECTION" ] && [ -f "$HOME/.config/op/ssh-token.sh" ] && \
+    . "$HOME/.config/op/ssh-token.sh"
+
 # Multi-account `op` wrapper. Lives in zsh.before alongside other early shell
 # setup, but we also source it here from zshenv so non-interactive SSH commands like
 # `ssh headless-mac 'op --account work vault list'` get the wrapper
