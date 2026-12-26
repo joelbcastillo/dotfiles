@@ -63,3 +63,20 @@ op() {
     source "$tf"
     command op "${args[@]}" )
 }
+
+# Laptop switch for working remotely without SSH (Rex, Claude remote control).
+# Applies to this shell and every new one until turned off.
+op-remote() {
+  local cfg="${HOME}/.config/op"
+  case "${1:-}" in
+    on)
+      if [[ ! -f "$cfg/ssh-token.sh" ]]; then
+        print -u2 "op-remote: no $cfg/ssh-token.sh on this machine"
+        return 1
+      fi
+      touch "$cfg/remote-mode" && source "$cfg/ssh-token.sh" ;;
+    off) rm -f "$cfg/remote-mode" && unset OP_SERVICE_ACCOUNT_TOKEN ;;
+    "")  [[ -f "$cfg/remote-mode" ]] && print on || print off ;;
+    *)   print -u2 "usage: op-remote [on|off]"; return 1 ;;
+  esac
+}
