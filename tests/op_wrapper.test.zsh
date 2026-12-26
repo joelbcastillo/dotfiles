@@ -40,3 +40,12 @@ unset OP_SERVICE_ACCOUNT_TOKEN
 load() { env -u SSH_CONNECTION HOME="$HOME" GITHUB_PERSONAL_ACCESS_TOKEN=x "$@" zsh -fc "source '$REPO_ROOT/shells/zsh/zshenv'; print -r -- \${OP_SERVICE_ACCOUNT_TOKEN:-none}"; }
 check "local shell: no token"  "none" "$(load)"
 check "SSH shell: token loaded" "WORK" "$(load SSH_CONNECTION=1)"
+op-remote on
+check "op-remote on: this shell"     "WORK" "${OP_SERVICE_ACCOUNT_TOKEN:-none}"
+unset OP_SERVICE_ACCOUNT_TOKEN
+check "op-remote on: new local shell" "WORK" "$(load)"
+op-remote off
+check "op-remote off: this shell"     "none" "${OP_SERVICE_ACCOUNT_TOKEN:-none}"
+check "op-remote off: new local shell" "none" "$(load)"
+rm "$HOME/.config/op/ssh-token.sh"
+check "op-remote on without a token fails" "refused" "$(op-remote on 2>/dev/null || echo refused)"
