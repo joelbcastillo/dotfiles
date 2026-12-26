@@ -26,6 +26,16 @@
 - shell:
   -
     command: |
+      # Check the canonical link first: the per-tool links can all read "ok"
+      # while ~/.config/agents/AGENTS.md is a regular file, and edits to that
+      # file are then invisible untracked drift.
+      if [ "$(readlink ~/.config/agents/AGENTS.md)" = "$PWD/apps/agents/AGENTS.md" ]; then
+        echo "ok: ~/.config/agents/AGENTS.md"
+      else
+        echo "WARNING: ~/.config/agents/AGENTS.md is not a symlink into the dotfiles."
+        echo "         Diff it against apps/agents/AGENTS.md before re-running this config,"
+        echo "         which overwrites it."
+      fi
       for f in ~/.claude/CLAUDE.md ~/.codex/AGENTS.md ~/.config/opencode/AGENTS.md; do
         if [ "$(readlink "$f")" = "$HOME/.config/agents/AGENTS.md" ]; then
           echo "ok: $f"
