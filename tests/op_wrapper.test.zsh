@@ -44,6 +44,7 @@ op-remote on
 check "op-remote on: this shell"     "WORK" "${OP_SERVICE_ACCOUNT_TOKEN:-none}"
 unset OP_SERVICE_ACCOUNT_TOKEN
 check "op-remote on: new local shell" "WORK" "$(load)"
+op-remote on
 op-remote off
 check "op-remote off: this shell"     "none" "${OP_SERVICE_ACCOUNT_TOKEN:-none}"
 check "op-remote off: new local shell" "none" "$(load)"

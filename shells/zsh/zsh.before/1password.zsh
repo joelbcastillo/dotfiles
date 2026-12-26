@@ -75,7 +75,7 @@ op-remote() {
         return 1
       fi
       touch "$cfg/remote-mode" && source "$cfg/ssh-token.sh" ;;
-    off) rm -f "$cfg/remote-mode"; unset OP_SERVICE_ACCOUNT_TOKEN ;;
+    off) rm -f "$cfg/remote-mode" && unset OP_SERVICE_ACCOUNT_TOKEN ;;
     "")  [[ -f "$cfg/remote-mode" ]] && print on || print off ;;
     *)   print -u2 "usage: op-remote [on|off]"; return 1 ;;
   esac
