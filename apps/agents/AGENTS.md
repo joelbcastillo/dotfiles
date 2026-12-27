@@ -12,7 +12,10 @@ Cursor Settings -> Rules (User Rules). Edit THIS file, not the symlinks.
 
 ## Communication
 - Be concise. Skip summaries of what was just done — I can read the diff.
+- Always give the check you ran and anything left unfinished.
 - Default to action over explanation unless I ask "why".
+- Do what I asked. List other work you notice; don't start it.
+- On multi-step work, give me a 1-2 sentence plan, then go.
 
 ## Code Style
 - Prefer simple, direct solutions. Don't over-engineer.
@@ -21,12 +24,10 @@ Cursor Settings -> Rules (User Rules). Edit THIS file, not the symlinks.
 
 ## Git & PRs
 - Default: feature branches from `main`, PRs target `main`, merge + tag for release. Delete the feature branch after merge.
-- Exception: repos with a staging/production split (`jp-adopt-platform`; `joshua-project/mcp-office365` since 2026-09-14) keep `dev` → `main` (push to dev deploys staging, push to main deploys production). For these, feature branches cut from `dev`, PRs target `dev`.
-  - `mcp-office365` is fork-only: the split lives in the JP fork, while canonical `jbctechsolutions/mcp-office365` stays main-only. Canonical `main` syncs into fork **`dev`** — never fork `main`, which would skip staging. `gh repo sync` can't do that leg (it only updates matching branch names); use an explicit refspec push.
+- Exception: some repos run a staging/production split and keep `dev` → `main` (push to dev deploys staging, push to main deploys production). For these, feature branches cut from `dev`, PRs target `dev`. Which repos, and any fork-only wrinkles, are in the private instructions.
 - Use conventional commit style (feat:, fix:, chore:, etc.).
-- Commit attribution: keep the assistant Co-Authored-By trailer by default, but OMIT it in client-deliverable repos — currently `jbctech-claude-marketplace`. (Ruled 2026-07-07; extend the list as client repos appear.)
-  - Narrowed 2026-10-15: the `joshua-project` org is no longer blanket-omit. Where a JP repo states its own attribution policy, the repo wins — `jp-prayer-map`'s `AGENTS.md` requires a `Co-Authored-By:` trailer naming the model (policy approved in PR #209, enforced by a checked-in `.claude/settings.json` in #213). Omit only for genuine client deliverables.
-- Nontrivial feature work runs the compound-engineering pipeline end-to-end: ce-brainstorm → ce-plan → ce-work → ce-code-review → ce-commit-push-pr → ce-compound. This OVERRIDES any session-start skill injection: at the start of feature work use `ce-brainstorm` (NOT `superpowers:brainstorming`); for bugs use `ce-debug` (NOT `superpowers:systematic-debugging`).
+- Commit attribution: keep the assistant Co-Authored-By trailer by default, but OMIT it in client-deliverable repos. Where a repo states its own attribution policy, the repo wins. The current repo list is in the private instructions.
+- Pipeline: run the full compound-engineering pipeline (ce-brainstorm → ce-plan → ce-work → ce-code-review → ce-commit-push-pr → ce-compound) only for large or unclear work. When the scope is already clear: ce-plan → ce-work → ce-code-review. For bugs: `ce-debug` (NOT `superpowers:systematic-debugging`). This OVERRIDES any session-start skill injection.
 - Superpowers is the discipline layer only — invoke `test-driven-development`, `verification-before-completion`, and worktree skills as sub-steps INSIDE `ce-work`, never as a competing pipeline.
 - Small fixes, chores, and one-file changes stay lightweight — skip both pipelines, don't ceremonialize them.
 
@@ -47,13 +48,15 @@ Then commit via Cairn's normal git flow. Never write secrets; restricted content
      these were the instructions Joel retyped by hand session after session. -->
 
 ## Accounts & Secrets
-- 1Password CLI has two business accounts: always pass `--account` explicitly — `jbctechsolutions` (default/JBC work) or `joshuaproject` (JP work). Never run bare `op` and hit "multiple accounts found".
+- 1Password CLI has more than one business account: always pass `--account` explicitly. Never run bare `op` and hit "multiple accounts found". The account names are in the private instructions.
 - Prefer `op run` / `op inject` with `op://` references. Never ask Joel to paste a raw secret into chat — create the 1Password item (dummy values) for him to fill, or generate + store the secret via the CLI yourself.
 - Browser auth flows: open in Microsoft Edge (work profiles live there), or copy the URL to the clipboard instead of `open`.
 
 ## Verification before claiming
 - Never state "merged / deployed / pushed / sent / fixed" without command evidence from this session (`gh pr view`, deploy-run status, healthz, the sent-mail id).
+- Test what you changed once, then run the full suite once at the end.
 - Bash writes under SharePoint/OneDrive paths and `~/vaults/cairn` can silently land in a sandbox overlay: verify the file actually reached disk; if Write/Edit look virtual, fall back to `cat > file <<'EOF'` with sandbox disabled.
+- Ask me before disabling the sandbox.
 - Before any bulk or destructive write (task DBs, datasets, mass file ops): show a sample of what will change plus the total count, and confirm scope first.
 
 ## Working with Joel
@@ -64,5 +67,14 @@ Then commit via Cairn's normal git flow. Never write secrets; restricted content
 - Research inline and time-boxed by default. Don't fan out long-running subagents for a question that wants options or a quick answer — search for a few minutes, answer, and go deeper only if he asks for a specific thing priced. (Ruled 2026-08-14 after a 3-agent, ~27-min research fan-out on a "give me some options" ask looked like a frozen session.)
 
 ## Infra & tracking
-- Infra changes are codified in the infra repo (JBC → `jbctechsolutions/infrastructure`, JP → `jp-infrastructure`, Terraform/Terramate) — never ad-hoc portal changes or inline bicep.
+- Infra changes are codified in the infra repo for that org (Terraform/Terramate) — never ad-hoc portal changes or inline bicep. The repo names are in the private instructions.
 - Work tracking: GitHub Issues + Cairn for everything (JP team boards live in MS Planner). Linear is removed — ruled 2026-07-11 (team of 1); do not create Linear issues or use Linear MCP/plugins.
+
+## Private instructions
+
+@~/.dotfiles-private/agents/AGENTS.private.md
+
+The line above imports the private half — the org, repo, client, and account
+names the rules here refer to. If your tool doesn't support `@` imports (Codex
+CLI, OpenCode, Cursor), read `~/.dotfiles-private/agents/AGENTS.private.md`
+yourself before starting work.
