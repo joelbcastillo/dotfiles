@@ -2,11 +2,28 @@
   -
     command: |
       echo "Setting up canonical cross-tool agent instructions..."
-      mkdir -p ~/.config/agents ~/.claude ~/.codex ~/.config/opencode
+      mkdir -p ~/.claude ~/.codex ~/.config/opencode
     description: Create agent config directories
 
+# Each tool's global instruction file points straight at the tracked file, with
+# no intermediate hop. Some writers edit an instruction file by resolving its
+# symlink one level and atomically replacing the target; with a hop in between,
+# that replaced an untracked path and the edit vanished silently. Pointing
+# straight at the repo means the same write lands on a tracked file, where
+# `git status` shows it.
+#
+# Cursor has no global file-based rules: paste the content into
+# Cursor Settings -> Rules (User Rules) manually.
 - link:
-    ~/.config/agents/AGENTS.md:
+    ~/.claude/CLAUDE.md:
+      path: apps/agents/AGENTS.md
+      relink: true
+      force: true
+    ~/.codex/AGENTS.md:
+      path: apps/agents/AGENTS.md
+      relink: true
+      force: true
+    ~/.config/opencode/AGENTS.md:
       path: apps/agents/AGENTS.md
       relink: true
       force: true
@@ -14,33 +31,13 @@
 - shell:
   -
     command: |
-      # Each tool's global instruction file points at the canonical copy.
-      # Cursor has no global file-based rules: paste the canonical content
-      # into Cursor Settings -> Rules (User Rules) manually.
-      ln -sfn ~/.config/agents/AGENTS.md ~/.claude/CLAUDE.md
-      ln -sfn ~/.config/agents/AGENTS.md ~/.codex/AGENTS.md
-      ln -sfn ~/.config/agents/AGENTS.md ~/.config/opencode/AGENTS.md
-      echo "Tool symlinks created (Claude Code, Codex CLI, OpenCode)"
-    description: Symlink per-tool global instruction files to canonical
-
-- shell:
-  -
-    command: |
-      # Check the canonical link first: the per-tool links can all read "ok"
-      # while ~/.config/agents/AGENTS.md is a regular file, and edits to that
-      # file are then invisible untracked drift.
-      if [ "$(readlink ~/.config/agents/AGENTS.md)" = "$PWD/apps/agents/AGENTS.md" ]; then
-        echo "ok: ~/.config/agents/AGENTS.md"
-      else
-        echo "WARNING: ~/.config/agents/AGENTS.md is not a symlink into the dotfiles."
-        echo "         Diff it against apps/agents/AGENTS.md before re-running this config,"
-        echo "         which overwrites it."
-      fi
       for f in ~/.claude/CLAUDE.md ~/.codex/AGENTS.md ~/.config/opencode/AGENTS.md; do
-        if [ "$(readlink "$f")" = "$HOME/.config/agents/AGENTS.md" ]; then
+        if [ "$(readlink "$f")" = "$PWD/apps/agents/AGENTS.md" ]; then
           echo "ok: $f"
         else
-          echo "WARNING: $f is not linked to canonical"
+          echo "WARNING: $f is not a symlink to apps/agents/AGENTS.md."
+          echo "         Diff it against apps/agents/AGENTS.md before re-running this"
+          echo "         config, which overwrites it."
         fi
       done
     description: Verify agent instruction symlinks
