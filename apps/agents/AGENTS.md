@@ -1,11 +1,14 @@
 <!--
 Canonical cross-tool agent instructions (global).
-Symlinked from each tool's global instruction file:
+Each tool's global instruction file is a symlink straight to this one:
   ~/.claude/CLAUDE.md          (Claude Code)
   ~/.codex/AGENTS.md           (OpenAI Codex CLI)
   ~/.config/opencode/AGENTS.md (OpenCode)
 Cursor has no global file-based rules: paste this content into
 Cursor Settings -> Rules (User Rules). Edit THIS file, not the symlinks.
+Editing through a symlink can replace it with a regular file; because the links
+point here directly, such an edit shows up as a change to this tracked file
+rather than disappearing. Run `./.dotbot/install-config agents` to relink.
 -->
 
 # Global Preferences
@@ -50,7 +53,7 @@ Then commit via Cairn's normal git flow. Never write secrets; restricted content
 ## Accounts & Secrets
 - 1Password CLI has more than one business account: always pass `--account` explicitly. Never run bare `op` and hit "multiple accounts found". The account names are in the private instructions.
 - Prefer `op run` / `op inject` with `op://` references. Never ask Joel to paste a raw secret into chat — create the 1Password item (dummy values) for him to fill, or generate + store the secret via the CLI yourself.
-- Browser auth flows: open in Microsoft Edge (work profiles live there), or copy the URL to the clipboard instead of `open`.
+- Browser auth flows: open in the browser that holds the work profile for that org, or copy the URL to the clipboard instead of `open`. The per-org browser is in the private instructions.
 
 ## Verification before claiming
 - Never state "merged / deployed / pushed / sent / fixed" without command evidence from this session (`gh pr view`, deploy-run status, healthz, the sent-mail id).
