@@ -43,6 +43,7 @@
     "padding": 0
   },
   "enabledPlugins": {
+    "impeccable@impeccable": true,
     "commit-commands@claude-plugins-official": true,
     "compound-engineering@compound-engineering-plugin": true,
     "compound-knowledge@compound-knowledge-plugin": true,
@@ -61,6 +62,12 @@
     "mattpocock-skills@mattpocock": true
   },
   "extraKnownMarketplaces": {
+    "impeccable": {
+      "source": {
+        "source": "github",
+        "repo": "pbakaus/impeccable"
+      }
+    },
     "compound-engineering-plugin": {
       "source": {
         "source": "git",
