@@ -1,4 +1,10 @@
 {
+  "impeccable": {
+    "source": {
+      "source": "github",
+      "repo": "pbakaus/impeccable"
+    }
+  },
   "jbc-tech-solutions-marketplace": {
     "source": {
       "source": "git",

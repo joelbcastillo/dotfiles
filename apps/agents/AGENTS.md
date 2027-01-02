@@ -37,6 +37,7 @@ rather than disappearing. Run `./.dotbot/install-config agents` to relink.
 ## Tools & Environment
 - macOS, zsh, tmux, asdf for version management
 - `npx` can have issues with asdf — prefer `node node_modules/.bin/<tool>` or `node node_modules/<pkg>/bin/<tool>` when npx fails
+- Design work (UI, pages, visual polish): use the `impeccable` skill. It leads on design direction, over `frontend-design`. Ask before adding its `PRODUCT.md`, `DESIGN.md` or `.impeccable/` files to a repo.
 
 ## Vault write-back
 

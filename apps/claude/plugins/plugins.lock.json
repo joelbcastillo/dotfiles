@@ -8,6 +8,13 @@
       "gitCommitSha": "",
       "scope": "user"
     },
+    "impeccable@impeccable": {
+      "version": "4.13.24",
+      "marketplace": "impeccable",
+      "marketplaceType": "git",
+      "gitCommitSha": "a4c486206b5f17c7aab885bc314046352c62877a",
+      "scope": "user"
+    },
     "compound-engineering@compound-engineering-plugin": {
       "version": "3.8.3",
       "marketplace": "compound-engineering-plugin",
