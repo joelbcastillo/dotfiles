@@ -32,7 +32,4 @@ patches/<plugin-short-name>/<version>-<slug>.patch
 
 ## Current patches
 
-- `superpowers/6.1.1-quiet-session-start.patch` — disables superpowers'
-  `SessionStart` auto-injection unconditionally, so the compound-engineering
-  pipeline owns the workflow (see `apps/agents/AGENTS.md`). Skills remain
-  invocable on demand via the Skill tool.
+None.
